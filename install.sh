@@ -51,16 +51,16 @@ debian() {
 
     [ -x "$PREFIX/bin/proot-distro" ] || pkg install -y proot-distro || return
     [ -n "$(proot-distro list -q | grep -x debian)" ] || {
-        proot-distro install mcr.microsoft.com/devcontainers/base:trixie --name debian || return
+        proot-distro install mcr.microsoft.com/devcontainers/base:debian --name debian || return
         proot-distro login debian -- bash -c '
             apt update &&
             apt upgrade -y &&
-            apt install -y build-essential python3-full openjdk-25-jdk gh &&
+            apt install -y build-essential python3-full default-jdk gh &&
 
             echo "export PATH=\$HOME/.local/bin:\$PATH" >> ~/.bashrc &&
             \. ~/.bashrc &&
 
-            curl -fsSL https://deb.nodesource.com/setup_26.x | bash &&
+            curl -fsSL https://deb.nodesource.com/setup_lts.x | bash &&
             apt install -y nodejs &&
 
             curl -fsSL https://claude.ai/install.sh | bash &&
