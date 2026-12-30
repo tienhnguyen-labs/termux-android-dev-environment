@@ -73,7 +73,7 @@ debian() {
 
     mkdir -p "$BASH_REMATCH/.ssh" "$BASH_REMATCH/.claude" "$BASH_REMATCH/.config" "$PREFIX/tmp/.X11-unix"
     [ "$1" != -- ] || set -- -- bash -lc 'env "$@"' bash "${@:2}"
-    proot-distro login --isolated --shared-x11 --env DISPLAY=":$(stat -c %i "$BASH_REMATCH")" --env CHROME_DEVTOOLS_SESSION_ID=$$ \
+    proot-distro login --isolated --shared-x11 --env DISPLAY="$DISPLAY" --env CHROME_DEVTOOLS_SESSION_ID=$$ \
         --bind "$BASH_REMATCH:${BASH_REMATCH#"$HOME"}" \
         --bind "$BASH_REMATCH/.ssh:/root/.ssh" \
         --bind "$BASH_REMATCH/.claude:/root/.claude" \
