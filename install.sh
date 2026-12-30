@@ -82,9 +82,8 @@ debian() {
 }
 
 termux-x11() (
-    [[ $PWD =~ ^"$HOME"/workspaces/[^/]+ ]] && DISPLAY=":$(stat -c %i "$BASH_REMATCH")" || DISPLAY=:0 BASH_REMATCH=0
     [ -n "$1" ] || ! echo "termux-x11: needs an app" >&2 || return
-    [ -z "$(pgrep -f -- "-tag ${BASH_REMATCH##*/} --")" ] || ! echo "termux-x11: already open" >&2 || return
+    [[ $PWD/0 =~ ^"$HOME"/workspaces/[^/]+|/0$ ]] && ! pgrep -af -- "-tag ${BASH_REMATCH##*/} --" || return
 
     [ -x "$PREFIX/bin/termux-x11" ] || {
         pkg install -y x11-repo || return
@@ -98,7 +97,7 @@ termux-x11() (
     sleep 1
     export TERMUX_X11_SIZE="${TERMUX_X11_SIZE:-1280x1024}"
     timeout 10 termux-x11-preference displayResolutionMode:custom displayResolutionCustom:"$TERMUX_X11_SIZE"
-    command termux-x11 "$DISPLAY" -tag "${BASH_REMATCH##*/}" -- "$@"
+    command termux-x11 ":$(stat -c %i "$BASH_REMATCH" 2>/dev/null || echo 0)" -tag "${BASH_REMATCH##*/}" -- "$@"
 )
 
 main </dev/tty
