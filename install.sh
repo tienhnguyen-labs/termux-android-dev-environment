@@ -12,7 +12,7 @@ Usage:
   sshd                    SSH server for this device, on port 8022
   chromium-browser [url]  Chromium, for this workspace
   debian [-- cmd]         Shell or command in Debian, for this workspace
-  termux-x11 app          X11 app, for this workspace (needs the Termux:X11 app)
+  termux-x11 app          X11 app (needs the Termux:X11 app)
 
 Examples:
   chromium-browser https://example.com
@@ -82,9 +82,9 @@ debian() {
 }
 
 termux-x11() (
-    [[ $PWD =~ ^"$HOME"/workspaces/[^/]+ ]] || ! echo "termux-x11: run this inside ~/workspaces/<project>" >&2 || return
+    [[ $PWD =~ ^"$HOME"/workspaces/[^/]+ ]] && DISPLAY=":$(stat -c %i "$BASH_REMATCH")" || DISPLAY=:0 BASH_REMATCH=0
     [ -n "$1" ] || ! echo "termux-x11: needs an app" >&2 || return
-    [ -z "$(pgrep -f -- "-tag ${BASH_REMATCH##*/} --")" ] || ! echo "termux-x11: already open in this workspace" >&2 || return
+    [ -z "$(pgrep -f -- "-tag ${BASH_REMATCH##*/} --")" ] || ! echo "termux-x11: already open" >&2 || return
 
     [ -x "$PREFIX/bin/termux-x11" ] || {
         pkg install -y x11-repo || return
@@ -98,7 +98,7 @@ termux-x11() (
     sleep 1
     export TERMUX_X11_SIZE="${TERMUX_X11_SIZE:-1280x1024}"
     timeout 10 termux-x11-preference displayResolutionMode:custom displayResolutionCustom:"$TERMUX_X11_SIZE"
-    command termux-x11 ":$(stat -c %i "$BASH_REMATCH")" -tag "${BASH_REMATCH##*/}" -- "$@"
+    command termux-x11 "$DISPLAY" -tag "${BASH_REMATCH##*/}" -- "$@"
 )
 
 main </dev/tty
