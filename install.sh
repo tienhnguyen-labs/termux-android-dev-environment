@@ -43,7 +43,7 @@ chromium-browser() {
     }
 
     termux-x11 env MESA_VK_WSI_PRESENT_MODE=mailbox bash -c 'chromium-browser --window-size="${TERMUX_X11_SIZE/x/,}" "$@"' bash \
-        --user-data-dir="$BASH_REMATCH/.chromium" --remote-debugging-port=9222 --password-store=basic --window-position=0,0 "$@"
+        --user-data-dir="$BASH_REMATCH/.chromium" --password-store=basic --window-position=0,0 "$@"
 }
 
 debian() {
@@ -73,7 +73,8 @@ debian() {
 
     mkdir -p "$BASH_REMATCH/.ssh" "$BASH_REMATCH/.claude" "$BASH_REMATCH/.config" "$PREFIX/tmp/.X11-unix"
     [ "$1" != -- ] || set -- -- bash -lc 'env "$@"' bash "${@:2}"
-    proot-distro login --isolated --shared-x11 --env DISPLAY=:0 \
+    proot-distro login --isolated --shared-x11 --env DISPLAY="${DISPLAY:-:0}" \
+        --env CHROME_DEVTOOLS_SESSION_ID="$(md5sum <<< "$BASH_REMATCH" | cut -c1-8)" \
         --bind "$BASH_REMATCH:${BASH_REMATCH#"$HOME"}" \
         --bind "$BASH_REMATCH/.ssh:/root/.ssh" \
         --bind "$BASH_REMATCH/.claude:/root/.claude" \
@@ -90,13 +91,15 @@ termux-x11() (
         [ "$(getprop ro.hardware.egl)" != adreno ] || pkg install -y mesa-vulkan-icd-freedreno || return
     }
 
-    trap 'pulseaudio -k; am broadcast -a com.termux.x11.ACTION_STOP -p com.termux.x11' EXIT
-    pulseaudio --start --exit-idle-time=-1 || return
-    am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity || return
+    display=0 tag=
+    while pgrep -f "termux-x11 com.termux.x11 :$display " >/dev/null; do display=$((display + 1)) tag=$display; done
+    trap 'pgrep -f "termux-x11 com.termux.x11 :" >/dev/null || pulseaudio -k; am broadcast -a com.termux.x11.ACTION_STOP -p com.termux.x11 ${tag:+--es document_tag "$tag"}' EXIT
+    am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity ${tag:+-d "$tag"} || return
     sleep 1
     export TERMUX_X11_SIZE="${TERMUX_X11_SIZE:-1280x1024}"
     timeout 10 termux-x11-preference displayResolutionMode:custom displayResolutionCustom:"$TERMUX_X11_SIZE"
-    command termux-x11 :0 -- "$@"
+    pulseaudio --start --exit-idle-time=-1 || return
+    command termux-x11 ":$display" ${tag:+-tag "$tag"} -- "$@"
 )
 
 main </dev/tty
