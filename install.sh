@@ -3,7 +3,6 @@ set -eo pipefail
 main() {
     termux-wake-lock
     echo termux-wake-lock > ~/.profile
-    [ -e ~/storage ] || termux-setup-storage
     pkg upgrade -y
     declare -f sshd chromium-browser debian termux-x11 > ~/.bashrc
     cat <<'EOF'
