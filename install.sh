@@ -56,6 +56,8 @@ debian() {
             apt upgrade -y &&
             apt install -y build-essential python3-full default-jdk gh &&
 
+            git config --system core.createObject rename &&
+
             echo "export PATH=\$HOME/.local/bin:\$PATH" >> ~/.bashrc &&
             \. ~/.bashrc &&
 
